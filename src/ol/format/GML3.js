@@ -241,16 +241,7 @@ class GML3 extends GMLBase {
    * @return {Array<number>|undefined} flat coordinates.
    */
   readLineStringSegment(node, objectStack) {
-    /** @type {Array<number>|undefined} */
-    return /** @type {Array<number>|undefined} */ (
-      pushParseAndPop(
-        /** @type {Array<number|null>} */ ([null]),
-        this.GEOMETRY_FLAT_COORDINATES_PARSERS,
-        node,
-        objectStack,
-        this,
-      )
-    );
+    return this.readFlatCoordinatesFromNode(node, objectStack);
   }
 
   /**
@@ -408,6 +399,24 @@ class GML3 extends GMLBase {
       return undefined;
     }
     return flatCoordinates;
+  }
+
+  /**
+   * Appends the position, as lines and rings can have several `gml:pos`.
+   * @param {Element} node Node.
+   * @param {Array<*>} objectStack Object stack.
+   */
+  posParser(node, objectStack) {
+    const position = this.readFlatPos(node, objectStack);
+    if (!position) {
+      return;
+    }
+    const flatCoordinates = objectStack[objectStack.length - 1];
+    if (flatCoordinates) {
+      extend(flatCoordinates, position);
+    } else {
+      objectStack[objectStack.length - 1] = position;
+    }
   }
 
   /**
@@ -1094,7 +1103,7 @@ class GML3 extends GMLBase {
  */
 GML3.prototype.GEOMETRY_FLAT_COORDINATES_PARSERS = {
   'http://www.opengis.net/gml': {
-    'pos': makeReplacer(GML3.prototype.readFlatPos),
+    'pos': GML3.prototype.posParser,
     'posList': makeReplacer(GML3.prototype.readFlatPosList),
     'coordinates': makeReplacer(GML2.prototype.readFlatCoordinates),
   },

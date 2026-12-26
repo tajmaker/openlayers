@@ -543,6 +543,21 @@ describe('ol.format.GML3', function () {
         const serialized = formatWGS84.writeGeometryNode(g);
         assertXmlEqual(serialized.firstElementChild, parse(text));
       });
+
+      it('can read a linestring geometry with a gml:pos sequence', function () {
+        const text =
+          '<gml:LineString xmlns:gml="http://www.opengis.net/gml" ' +
+          '    srsName="CRS:84">' +
+          '  <gml:pos>1 2</gml:pos>' +
+          '  <gml:pos>3 4</gml:pos>' +
+          '</gml:LineString>';
+        const g = readGeometry(format, text);
+        assert.instanceOf(g, LineString);
+        assert.deepEqual(g.getCoordinates(), [
+          [1, 2, 0],
+          [3, 4, 0],
+        ]);
+      });
     });
 
     describe('axis order', function () {
@@ -693,6 +708,45 @@ describe('ol.format.GML3', function () {
         const serialized = format.writeGeometryNode(g);
         assertXmlEqual(serialized.firstElementChild, parse(text));
       });
+
+      it('can read a polygon geometry with a gml:pos sequence', function () {
+        const text =
+          '<gml:Polygon xmlns:gml="http://www.opengis.net/gml" ' +
+          '    srsName="CRS:84">' +
+          '  <gml:exterior>' +
+          '    <gml:LinearRing>' +
+          '      <gml:pos>1 2</gml:pos>' +
+          '      <gml:pos>3 2</gml:pos>' +
+          '      <gml:pos>3 4</gml:pos>' +
+          '      <gml:pos>1 2</gml:pos>' +
+          '    </gml:LinearRing>' +
+          '  </gml:exterior>' +
+          '  <gml:interior>' +
+          '    <gml:LinearRing>' +
+          '      <gml:pos>2 3</gml:pos>' +
+          '      <gml:pos>2 5</gml:pos>' +
+          '      <gml:pos>4 5</gml:pos>' +
+          '      <gml:pos>2 3</gml:pos>' +
+          '    </gml:LinearRing>' +
+          '  </gml:interior>' +
+          '</gml:Polygon>';
+        const g = readGeometry(format, text);
+        assert.instanceOf(g, Polygon);
+        assert.deepEqual(g.getCoordinates(), [
+          [
+            [1, 2, 0],
+            [3, 2, 0],
+            [3, 4, 0],
+            [1, 2, 0],
+          ],
+          [
+            [2, 3, 0],
+            [2, 5, 0],
+            [4, 5, 0],
+            [2, 3, 0],
+          ],
+        ]);
+      });
     });
 
     describe('surface', function () {
@@ -774,6 +828,25 @@ describe('ol.format.GML3', function () {
         format = new GML({srsName: 'CRS:84', curve: true});
         const serialized = format.writeGeometryNode(g);
         assertXmlEqual(serialized.firstElementChild, parse(text));
+      });
+
+      it('can read a curve geometry with a gml:pos sequence', function () {
+        const text =
+          '<gml:Curve xmlns:gml="http://www.opengis.net/gml" ' +
+          '    srsName="CRS:84">' +
+          '  <gml:segments>' +
+          '    <gml:LineStringSegment>' +
+          '      <gml:pos>1 2</gml:pos>' +
+          '      <gml:pos>3 4</gml:pos>' +
+          '    </gml:LineStringSegment>' +
+          '  </gml:segments>' +
+          '</gml:Curve>';
+        const g = readGeometry(format, text);
+        assert.instanceOf(g, LineString);
+        assert.deepEqual(g.getCoordinates(), [
+          [1, 2, 0],
+          [3, 4, 0],
+        ]);
       });
     });
 
@@ -2260,6 +2333,31 @@ describe('ol.format.GML32', function () {
         ]);
         const serialized = format.writeGeometryNode(g);
         assertXmlEqual(serialized.firstElementChild, parse(text));
+      });
+
+      it('respects the axis order of a gml:pos sequence', function () {
+        const text =
+          '<gml:Polygon xmlns:gml="http://www.opengis.net/gml/3.2" ' +
+          '    srsName="urn:ogc:def:crs:EPSG::4326">' +
+          '  <gml:exterior>' +
+          '    <gml:LinearRing>' +
+          '      <gml:pos>2 1</gml:pos>' +
+          '      <gml:pos>2 3</gml:pos>' +
+          '      <gml:pos>4 3</gml:pos>' +
+          '      <gml:pos>2 1</gml:pos>' +
+          '    </gml:LinearRing>' +
+          '  </gml:exterior>' +
+          '</gml:Polygon>';
+        const g = readGeometry(format, text);
+        assert.instanceOf(g, Polygon);
+        assert.deepEqual(g.getCoordinates(), [
+          [
+            [1, 2, 0],
+            [3, 2, 0],
+            [3, 4, 0],
+            [1, 2, 0],
+          ],
+        ]);
       });
     });
 

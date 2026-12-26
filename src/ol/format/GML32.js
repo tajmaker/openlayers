@@ -58,7 +58,7 @@ GML32.prototype.namespace = 'http://www.opengis.net/gml/3.2';
  */
 GML32.prototype.GEOMETRY_FLAT_COORDINATES_PARSERS = {
   'http://www.opengis.net/gml/3.2': {
-    'pos': makeReplacer(GML3.prototype.readFlatPos),
+    'pos': GML3.prototype.posParser,
     'posList': makeReplacer(GML3.prototype.readFlatPosList),
     'coordinates': makeReplacer(GML2.prototype.readFlatCoordinates),
   },
